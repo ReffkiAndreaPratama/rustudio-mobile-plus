@@ -62,6 +62,18 @@ Regenerate the logo:
 & 'E:\python\python.exe' 'tools/android/make_logo.py'
 ```
 
+## Device smoke test
+
+With a phone connected (USB debugging on) and `adb` available:
+
+```bash
+tools/android/smoke-test.sh                  # newest APK in target/android or dist
+tools/android/smoke-test.sh --apk path/to.apk
+tools/android/smoke-test.sh --no-install      # launch an installed copy
+```
+
+It installs, launches `RustudioActivity`, waits, then checks that the process is alive and that logcat has no crash markers. Exit code 0 means the first MVP gate passed. Rendering, touch input and first-run content download still need manual checks on the device.
+
 ## Roadmap
 
 1. **Android MVP** — project, Explorer, Properties, Luau editor, Play Test, `.rbxl`/`.rbxlx`/`.rbxm`/`.rbxmx`, touch-first panels.
