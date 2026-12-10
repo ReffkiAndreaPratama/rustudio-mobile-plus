@@ -201,11 +201,11 @@ mkdir -p \
     "$STAGE/res/mipmap-xhdpi" \
     "$STAGE/res/mipmap-xxhdpi" \
     "$STAGE/res/mipmap-xxxhdpi"
-cp "$ROOT/assets/icons/rustudio-48.png"  "$STAGE/res/mipmap-mdpi/ic_launcher.png"
-cp "$ROOT/assets/icons/rustudio-64.png"  "$STAGE/res/mipmap-hdpi/ic_launcher.png"
-cp "$ROOT/assets/icons/rustudio-128.png" "$STAGE/res/mipmap-xhdpi/ic_launcher.png"
-cp "$ROOT/assets/icons/rustudio-128.png" "$STAGE/res/mipmap-xxhdpi/ic_launcher.png"
-cp "$ROOT/assets/icons/rustudio-256.png" "$STAGE/res/mipmap-xxxhdpi/ic_launcher.png"
+cp "$ROOT/assets/icons/mobile-plus-48.png"  "$STAGE/res/mipmap-mdpi/ic_launcher.png"
+cp "$ROOT/assets/icons/mobile-plus-64.png"  "$STAGE/res/mipmap-hdpi/ic_launcher.png"
+cp "$ROOT/assets/icons/mobile-plus-128.png" "$STAGE/res/mipmap-xhdpi/ic_launcher.png"
+cp "$ROOT/assets/icons/mobile-plus-128.png" "$STAGE/res/mipmap-xxhdpi/ic_launcher.png"
+cp "$ROOT/assets/icons/mobile-plus-256.png" "$STAGE/res/mipmap-xxxhdpi/ic_launcher.png"
 
 # 4. Stage bundled runtime resources (extracted on launch by RustudioActivity).
 cp "$ROOT/api-dump.json" "$STAGE/assets/resources/api-dump.json"

@@ -16,6 +16,14 @@ Status: **baseline Android berhasil dibangun**. APK sudah dihasilkan dan diverif
 
 Wrapper untuk menjalankan `build-apk.sh` dari Git for Windows: mengubah `JAVA_HOME` dan `ANDROID_HOME` dari path Windows ke path Unix, lalu menambahkan `$JAVA_HOME/bin` dan `$HOME/.cargo/bin` ke `PATH`.
 
+### `tools/android/make_logo.py` + `assets/icons/mobile-plus-*.png` (baru)
+
+Logo aplikasi original, dibuat prosedural dengan Pillow: rounded-square dark teal, isometric block, play triangle, dan tanda plus. Tidak memakai logo Roblox, teks, atau karakter berhak cipta. Generator disimpan agar aset bisa dibuat ulang.
+
+### `tools/android/AndroidManifest.xml`
+
+Label aplikasi dan activity diubah menjadi **Rustudio Mobile+**. Package name tetap `io.github.rippelz.rustudio` agar struktur upstream dan JNI tidak berubah.
+
 ### `tools/android/build-apk.sh`
 
 Menambahkan dukungan host Windows untuk build APK Android:
@@ -24,7 +32,8 @@ Menambahkan dukungan host Windows untuk build APK Android:
 - menggunakan launcher NDK `clang`/`clang++` berekstensi `.cmd` pada Windows;
 - menggunakan `aapt2.exe`, `d8.bat`, `zipalign.exe`, dan `apksigner.bat` pada Windows;
 - menjaga perilaku Linux/macOS tetap sama;
-- fallback packaging: jika `zip` tidak ada, mencoba `python3` lalu `python` yang benar-benar dapat dijalankan, bukan hanya `python3` dari Windows App Execution Alias.
+- fallback packaging: jika `zip` tidak ada, mencoba `python3` lalu `python` yang benar-benar dapat dijalankan, bukan hanya `python3` dari Windows App Execution Alias;
+- launcher icons kini diambil dari `assets/icons/mobile-plus-*.png`.
 
 Alasan: skrip upstream hanya menangani `linux-x86_64` dan `darwin-x86_64`. Mesin pengembangan saat ini adalah Windows, sehingga dukungan host Windows diperlukan untuk menghasilkan APK dari checkout ini.
 
@@ -69,7 +78,7 @@ Artifact:
 
 - `target/android/rustudio-0.10.4-arm64-v8a.apk`
 - Ukuran: 41.778.231 byte
-- SHA-256: `3FE514EC43AD52F17FAD2B038F0DDE9820D87D14FACE1B908C598C1C948C55A5`
+- SHA-256: `5E3D064D25089CDFC2565EA07A393B2EB36168C6C41E7C1DB525D2041175CE47`
 - Version: `0.10.4`
 - versionCode: `1004015`
 - ABI: `arm64-v8a`
