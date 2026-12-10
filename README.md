@@ -37,7 +37,8 @@ See [MOBILE-PLUS-CHANGES.md](MOBILE-PLUS-CHANGES.md) for exact changes and verif
 ## Documentation
 
 - [MOBILE-PLUS-CHANGES.md](MOBILE-PLUS-CHANGES.md) — fork changes, build result, limitations
-- [dist/INSTALL.md](dist/INSTALL.md) — installation guide (note: `dist/` is gitignored, but the guide is included in source)
+- [docs/MOBILE-PLUS-PLAN.md](docs/MOBILE-PLUS-PLAN.md) — master project plan (roadmap, architecture, acceptance criteria)
+- [docs/GAP-INVENTORY.md](docs/GAP-INVENTORY.md) — what exists in the checkout vs what is unverified or missing
 - [README-UPSTREAM.md](README-UPSTREAM.md) — original Rustudio README, features, credits, and license terms
 - [docs/DEVELOPING.md](docs/DEVELOPING.md) — upstream development guide
 - [docs/ENGINE-GAPS.md](docs/ENGINE-GAPS.md) — known engine API gaps
