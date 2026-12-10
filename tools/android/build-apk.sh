@@ -65,10 +65,37 @@ if [ -z "$NDK" ] || [ ! -d "$NDK" ]; then
     exit 1
 fi
 
+HOST_TAG="linux-x86_64"
+CLANG_EXT=""
+IS_WINDOWS=0
+case "$(uname -s)" in
+    Darwin)
+        HOST_TAG="darwin-x86_64"
+        ;;
+    MINGW*|MSYS*|CYGWIN*)
+        HOST_TAG="windows-x86_64"
+        CLANG_EXT=".cmd"
+        IS_WINDOWS=1
+        ;;
+esac
+
 BUILD_TOOLS=$(ls -1d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -n 1)
 if [ -z "$BUILD_TOOLS" ] || [ ! -d "$BUILD_TOOLS" ]; then
     echo "Android build-tools not found under $SDK/build-tools" >&2
     exit 1
+fi
+
+AAPT2_BIN="$BUILD_TOOLS/aapt2"
+D8_BIN="$BUILD_TOOLS/d8"
+ZIPALIGN_BIN="$BUILD_TOOLS/zipalign"
+APKSIGNER_BIN="$BUILD_TOOLS/apksigner"
+if [ "$IS_WINDOWS" = "1" ]; then
+    # Windows Android SDK tools use .bat launchers or .exe binaries
+    # rather than extensionless scripts.
+    AAPT2_BIN="$BUILD_TOOLS/aapt2.exe"
+    D8_BIN="$BUILD_TOOLS/d8.bat"
+    ZIPALIGN_BIN="$BUILD_TOOLS/zipalign.exe"
+    APKSIGNER_BIN="$BUILD_TOOLS/apksigner.bat"
 fi
 
 PLATFORM_DIR=$(ls -1d "$SDK"/platforms/android-* 2>/dev/null | sort -V | tail -n 1)
@@ -78,10 +105,6 @@ if [ ! -f "$ANDROID_JAR" ]; then
     exit 1
 fi
 
-HOST_TAG="linux-x86_64"
-if [ "$(uname -s)" = "Darwin" ]; then
-    HOST_TAG="darwin-x86_64"
-fi
 TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/$HOST_TAG/bin"
 API_LEVEL=28
 
@@ -138,8 +161,8 @@ for ABI in "${ABIS[@]}"; do
     rustup target add "$RUST_TARGET" >/dev/null 2>&1 || true
 
     echo "==> Building rustudio-android ($ABI / $RUST_TARGET, profile=$PROFILE)"
-    CC_BIN="$TOOLCHAIN/${CLANG_PREFIX}-clang"
-    CXX_BIN="$TOOLCHAIN/${CLANG_PREFIX}-clang++"
+    CC_BIN="$TOOLCHAIN/${CLANG_PREFIX}-clang$CLANG_EXT"
+    CXX_BIN="$TOOLCHAIN/${CLANG_PREFIX}-clang++$CLANG_EXT"
     AR_BIN="$TOOLCHAIN/llvm-ar"
 
     env \
@@ -198,7 +221,7 @@ javac \
     -d "$STAGE/classes" \
     "$ROOT"/tools/android/java/io/github/rippelz/rustudio/*.java
 
-"$BUILD_TOOLS/d8" \
+"$D8_BIN" \
     --min-api "$API_LEVEL" \
     --lib "$ANDROID_JAR" \
     --output "$STAGE/dex" \
@@ -206,8 +229,8 @@ javac \
 
 # 6. Compile & link resources + assets into base APK with aapt2.
 echo "==> Packaging APK with aapt2"
-"$BUILD_TOOLS/aapt2" compile --dir "$STAGE/res" -o "$STAGE/res.zip"
-"$BUILD_TOOLS/aapt2" link \
+"$AAPT2_BIN" compile --dir "$STAGE/res" -o "$STAGE/res.zip"
+"$AAPT2_BIN" link \
     -o "$STAGE/unaligned.apk" \
     -I "$ANDROID_JAR" \
     --manifest "$STAGE/AndroidManifest.xml" \
@@ -219,7 +242,18 @@ cp "$STAGE/dex/classes.dex" "$STAGE/apk/classes.dex"
 if command -v zip >/dev/null 2>&1; then
     (cd "$STAGE/apk" && zip -q -r "$STAGE/unaligned.apk" classes.dex lib)
 else
-    python3 - "$STAGE/unaligned.apk" "$STAGE/apk" <<'PY'
+    PYTHON=""
+    for candidate in python3 python; do
+        if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys' >/dev/null 2>&1; then
+            PYTHON="$candidate"
+            break
+        fi
+    done
+    if [ -z "$PYTHON" ]; then
+        echo "Neither zip nor a working python interpreter was found" >&2
+        exit 1
+    fi
+    "$PYTHON" - "$STAGE/unaligned.apk" "$STAGE/apk" <<'PY'
 import os, sys, zipfile
 apk_path, root = sys.argv[1], sys.argv[2]
 with zipfile.ZipFile(apk_path, "a", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -233,7 +267,7 @@ fi
 
 # 8. Align and sign APK.
 ALIGNED_APK="$STAGE/aligned.apk"
-"$BUILD_TOOLS/zipalign" -f -p 4 "$STAGE/unaligned.apk" "$ALIGNED_APK"
+"$ZIPALIGN_BIN" -f -p 4 "$STAGE/unaligned.apk" "$ALIGNED_APK"
 
 KEYSTORE="${ANDROID_KEYSTORE:-$OUT/debug.keystore}"
 KS_PASS="${ANDROID_KEYSTORE_PASS:-android}"
@@ -254,7 +288,7 @@ if [ ! -f "$KEYSTORE" ]; then
 fi
 
 FINAL_APK="$OUT/rustudio-${VERSION}-${OUT_SUFFIX}.apk"
-"$BUILD_TOOLS/apksigner" sign \
+"$APKSIGNER_BIN" sign \
     --ks "$KEYSTORE" \
     --ks-pass "pass:$KS_PASS" \
     --ks-key-alias "$KEY_ALIAS" \
@@ -262,6 +296,6 @@ FINAL_APK="$OUT/rustudio-${VERSION}-${OUT_SUFFIX}.apk"
     --out "$FINAL_APK" \
     "$ALIGNED_APK"
 
-"$BUILD_TOOLS/apksigner" verify "$FINAL_APK"
+"$APKSIGNER_BIN" verify "$FINAL_APK"
 
 echo "$FINAL_APK"
